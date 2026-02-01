@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WonderShop - Administration</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <h2>WonderShop Admin</h2>
+            <nav>
+                <a href="#" class="active" onclick="showAdminSection('dashboard')">Dashboard</a>
+                <a href="#" onclick="showAdminSection('products')">Produits</a>
+                <a href="#" onclick="showAdminSection('orders')">Commandes</a>
+                <a href="#" onclick="showAdminSection('stock')">Stock</a>
+                <a href="#" onclick="showAdminSection('add-product')">Ajouter Produit</a>
+                <a href="index.html">Retour au site</a>
+                <a href="#" onclick="adminLogout()" style="color: #e74c3c; margin-top: 20px;">Deconnexion</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section">
+                <div class="admin-header">
+                    <h1>Dashboard</h1>
+                    <span id="current-date"></span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Produits</h3>
+                        <div class="value" id="total-products">0</div>
+                    </div>
+                    <div class="stat-card success">
+                        <h3>Commandes Total</h3>
+                        <div class="value" id="total-orders">0</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <h3>Commandes en Attente</h3>
+                        <div class="value" id="pending-orders">0</div>
+                    </div>
+                    <div class="stat-card danger">
+                        <h3>Produits en Rupture</h3>
+                        <div class="value" id="out-of-stock">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Chiffre d'Affaires</h3>
+                        <div class="value" id="total-revenue">0 DA</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <h3>Stock Faible</h3>
+                        <div class="value" id="low-stock">0</div>
+                    </div>
+                </div>
+
+                <h2 style="margin: 30px 0 20px;">Commandes Recentes</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-orders">
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products-section" class="hidden">
+                <div class="admin-header">
+                    <h1>Gestion des Produits</h1>
+                    <button onclick="showAdminSection('add-product')" class="action-btn edit">+ Nouveau Produit</button>
+                </div>
+
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Nom</th>
+                            <th>Categorie</th>
+                            <th>Prix Detail</th>
+                            <th>Prix Gros</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table">
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders-section" class="hidden">
+                <div class="admin-header">
+                    <h1>Gestion des Commandes</h1>
+                    <select id="order-filter" onchange="filterOrders()">
+                        <option value="all">Toutes les commandes</option>
+                        <option value="pending">En attente</option>
+                        <option value="confirmed">Confirmees</option>
+                        <option value="shipped">Expediees</option>
+                        <option value="delivered">Livrees</option>
+                        <option value="cancelled">Annulees</option>
+                    </select>
+                </div>
+
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client</th>
+                            <th>Articles</th>
+                            <th>Total</th>
+                            <th>Livraison</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table">
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Stock Section -->
+            <section id="stock-section" class="hidden">
+                <div class="admin-header">
+                    <h1>Gestion du Stock</h1>
+                </div>
+
+                <div class="stats-grid" style="margin-bottom: 30px;">
+                    <div class="stat-card danger">
+                        <h3>Rupture de Stock</h3>
+                        <div class="value" id="stock-out">0</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <h3>Stock Faible (&lt;10)</h3>
+                        <div class="value" id="stock-low">0</div>
+                    </div>
+                    <div class="stat-card success">
+                        <h3>Stock Normal</h3>
+                        <div class="value" id="stock-normal">0</div>
+                    </div>
+                </div>
+
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Categorie</th>
+                            <th>Stock Actuel</th>
+                            <th>Statut</th>
+                            <th>Modifier Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stock-table">
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Add Product Section -->
+            <section id="add-product-section" class="hidden">
+                <div class="admin-header">
+                    <h1 id="form-title">Ajouter un Produit</h1>
+                </div>
+
+                <div class="admin-form">
+                    <form id="product-form" onsubmit="saveProduct(event)">
+                        <input type="hidden" id="product-id">
+
+                        <label>Nom du produit</label>
+                        <input type="text" id="product-name" required>
+
+                        <label>Categorie</label>
+                        <select id="product-category" required>
+                            <option value="homme">Homme</option>
+                            <option value="femme">Femme</option>
+                            <option value="enfant">Enfant</option>
+                            <option value="accessoires">Accessoires</option>
+                        </select>
+
+                        <label>Prix Detail (DA)</label>
+                        <input type="number" id="product-price" required min="0">
+
+                        <label>Prix Gros (DA)</label>
+                        <input type="number" id="product-wholesale" required min="0">
+
+                        <label>Stock</label>
+                        <input type="number" id="product-stock" required min="0">
+
+                        <label>URL Image</label>
+                        <input type="url" id="product-image" placeholder="https://...">
+
+                        <label>Description</label>
+                        <textarea id="product-description" rows="3"></textarea>
+
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button type="submit">Enregistrer</button>
+                            <button type="button" class="btn-danger" onclick="resetProductForm()">Annuler</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Order Detail Modal -->
+            <div id="order-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal" onclick="closeOrderModal()">&times;</span>
+                    <div id="order-detail"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WonderShop - Connexion</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <a href="index.html" class="auth-logo">WonderShop</a>
+                <p>Votre boutique d'habillement en ligne</p>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form" class="auth-form">
+                <h2>Connexion</h2>
+                <form onsubmit="loginUser(event)">
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" placeholder="votre@email.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Se connecter</button>
+                </form>
+                <p class="auth-switch">
+                    Pas encore de compte? <a href="#" onclick="showRegister()">S'inscrire</a>
+                </p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form" class="auth-form hidden">
+                <h2>Inscription</h2>
+                <form onsubmit="registerUser(event)">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label>Prenom</label>
+                            <input type="text" id="reg-firstname" placeholder="Prenom" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Nom</label>
+                            <input type="text" id="reg-lastname" placeholder="Nom" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="reg-email" placeholder="votre@email.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Telephone</label>
+                        <input type="tel" id="reg-phone" placeholder="+225 XX XX XX XX XX" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="reg-password" placeholder="Min. 6 caracteres" required minlength="6">
+                    </div>
+                    <div class="input-group">
+                        <label>Confirmer le mot de passe</label>
+                        <input type="password" id="reg-confirm" placeholder="Confirmer" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Creer mon compte</button>
+                </form>
+                <p class="auth-switch">
+                    Deja inscrit? <a href="#" onclick="showLogin()">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (user) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        function showRegister() {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('register-form').classList.remove('hidden');
+        }
+
+        function showLogin() {
+            document.getElementById('register-form').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+        }
+
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('users')) || [];
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        function registerUser(event) {
+            event.preventDefault();
+
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+
+            if (password !== confirm) {
+                showNotification('Les mots de passe ne correspondent pas', 'error');
+                return;
+            }
+
+            const users = getUsers();
+            const email = document.getElementById('reg-email').value;
+
+            if (users.find(u => u.email === email)) {
+                showNotification('Cet email est deja utilise', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                firstname: document.getElementById('reg-firstname').value,
+                lastname: document.getElementById('reg-lastname').value,
+                email: email,
+                phone: document.getElementById('reg-phone').value,
+                password: password,
+                role: 'customer',
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            saveUsers(users);
+
+            showNotification('Compte cree avec succes!', 'success');
+            setTimeout(() => {
+                showLogin();
+            }, 1500);
+        }
+
+        function loginUser(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const users = getUsers();
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showNotification('Connexion reussie!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } else {
+                showNotification('Email ou mot de passe incorrect', 'error');
+            }
+        }
+
+        function showNotification(message, type) {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => notification.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

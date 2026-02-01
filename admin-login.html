@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WonderShop - Admin Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-login-page">
+    <div class="admin-login-container">
+        <div class="admin-login-box">
+            <div class="admin-login-header">
+                <div class="admin-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                        <path d="M2 17l10 5 10-5"></path>
+                        <path d="M2 12l10 5 10-5"></path>
+                    </svg>
+                </div>
+                <h1>WonderShop</h1>
+                <p>Panneau d'Administration</p>
+            </div>
+
+            <form onsubmit="adminLogin(event)" class="admin-login-form">
+                <div class="input-group">
+                    <label>Identifiant Admin</label>
+                    <input type="text" id="admin-username" placeholder="admin" required>
+                </div>
+                <div class="input-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="admin-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="admin-login-btn">
+                    Acceder au Dashboard
+                </button>
+            </form>
+
+            <div class="admin-credentials">
+                <p><strong>Identifiants par defaut:</strong></p>
+                <p>Utilisateur: <code>admin</code></p>
+                <p>Mot de passe: <code>admin123</code></p>
+            </div>
+
+            <a href="index.html" class="back-link">← Retour a la boutique</a>
+        </div>
+    </div>
+
+    <script>
+        // Initialize admin credentials
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!localStorage.getItem('adminCredentials')) {
+                localStorage.setItem('adminCredentials', JSON.stringify({
+                    username: 'admin',
+                    password: 'admin123'
+                }));
+            }
+
+            // Check if already logged in as admin
+            const adminSession = localStorage.getItem('adminSession');
+            if (adminSession) {
+                window.location.href = 'admin.html';
+            }
+        });
+
+        function adminLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+
+            const credentials = JSON.parse(localStorage.getItem('adminCredentials'));
+
+            if (username === credentials.username && password === credentials.password) {
+                localStorage.setItem('adminSession', JSON.stringify({
+                    loggedIn: true,
+                    loginTime: new Date().toISOString()
+                }));
+                showNotification('Connexion reussie!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'admin.html';
+                }, 1000);
+            } else {
+                showNotification('Identifiants incorrects', 'error');
+            }
+        }
+
+        function showNotification(message, type) {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => notification.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
